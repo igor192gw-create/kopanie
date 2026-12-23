@@ -47,8 +47,11 @@ public class ConfigScreen extends Screen {
                 () -> config.timeLimitMin = next(config.timeLimitMin, 0, 5, 10, 30, 60, 120));
         option(() -> "Komunikaty: " + yes(config.messages), () -> config.messages = !config.messages);
 
+        addDrawableChild(ButtonWidget.builder(Text.literal("Wyrzucanie z EQ..."),
+                        b -> client.setScreen(new TrashScreen(config, this)))
+                .dimensions(width / 2 - 155, height - 28, 150, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Gotowe"), b -> close())
-                .dimensions(width / 2 - 75, height - 28, 150, 20).build());
+                .dimensions(width / 2 + 5, height - 28, 150, 20).build());
     }
 
     private void option(Supplier<String> label, Runnable change) {

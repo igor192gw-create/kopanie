@@ -7,6 +7,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.HitResult;
@@ -74,6 +76,7 @@ public class AutoKopanie implements ClientModInitializer {
             return;
         }
         ticks++;
+        if (config.dropTrash && ticks % 4 == 0) dropTrash(client);
 
         if (config.auto) {
             String problem = miner.tick(client);
@@ -91,6 +94,20 @@ public class AutoKopanie implements ClientModInitializer {
         hold(client.options.sneakKey, config.sneak);
         hold(client.options.sprintKey, config.sprint);
         hold(client.options.jumpKey, config.jump);
+    }
+
+    /** Wyrzuca jeden stos smieci naraz (ekwipunek i pasek, bez zbroi i drugiej reki). */
+    private void dropTrash(MinecraftClient client) {
+        var player = client.player;
+        for (int slot = 0; slot < 36; slot++) {
+            ItemStack stack = player.getInventory().getStack(slot);
+            if (stack.isEmpty()
+                    || !config.trash.contains(Registries.ITEM.getId(stack.getItem()).getPath())) continue;
+            int screenSlot = slot < 9 ? slot + 36 : slot;
+            client.interactionManager.clickSlot(player.playerScreenHandler.syncId,
+                    screenSlot, 1, SlotActionType.THROW, player);
+            return;
+        }
     }
 
     private String stopReason(MinecraftClient client) {

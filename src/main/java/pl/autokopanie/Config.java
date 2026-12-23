@@ -26,6 +26,10 @@ public class Config {
             "nether_quartz_ore", "nether_gold_ore"));
     public List<String> disabled = new ArrayList<>();
 
+    public boolean dropTrash = true;
+    /** ID przedmiotow do wyrzucania. Domyslnie nic. */
+    public List<String> trash = new ArrayList<>();
+
     public List<String> activeOres() {
         return priority.stream().filter(id -> !disabled.contains(id)).toList();
     }
@@ -58,6 +62,7 @@ public class Config {
                     Config d = new Config();
                     if (c.priority == null) c.priority = d.priority;
                     if (c.disabled == null) c.disabled = d.disabled;
+                    if (c.trash == null) c.trash = d.trash;
                     c.radius = Math.max(4, Math.min(32, c.radius));
                     return c;
                 }

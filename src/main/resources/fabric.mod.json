@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "autokopanie",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "AutoKopanie",
   "environment": "client",
   "entrypoints": { "client": ["pl.autokopanie.AutoKopanie"] },

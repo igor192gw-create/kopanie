@@ -7,9 +7,28 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Config {
     public enum Walk { NONE, FORWARD, BACK, LEFT, RIGHT }
+
+    public enum Heading { AUTO, NORTH, SOUTH, EAST, WEST }
+
+    public boolean auto = true;
+    public int radius = 16;
+    public boolean explore = true;
+    public Heading direction = Heading.AUTO;
+    /** Kolejnosc = priorytet. Mozna dopisac wlasne ID blokow. */
+    public List<String> priority = new ArrayList<>(List.of(
+            "ancient_debris", "diamond_ore", "emerald_ore", "gold_ore", "iron_ore",
+            "lapis_ore", "redstone_ore", "copper_ore", "coal_ore",
+            "nether_quartz_ore", "nether_gold_ore"));
+    public List<String> disabled = new ArrayList<>();
+
+    public List<String> activeOres() {
+        return priority.stream().filter(id -> !disabled.contains(id)).toList();
+    }
 
     public Walk walk = Walk.NONE;
     public boolean sneak = false;
@@ -35,6 +54,11 @@ public class Config {
                 Config c = GSON.fromJson(Files.readString(path()), Config.class);
                 if (c != null) {
                     if (c.walk == null) c.walk = Walk.NONE;
+                    if (c.direction == null) c.direction = Heading.AUTO;
+                    Config d = new Config();
+                    if (c.priority == null) c.priority = d.priority;
+                    if (c.disabled == null) c.disabled = d.disabled;
+                    c.radius = Math.max(4, Math.min(32, c.radius));
                     return c;
                 }
             }

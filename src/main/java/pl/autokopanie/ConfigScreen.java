@@ -19,6 +19,15 @@ public class ConfigScreen extends Screen {
     @Override
     protected void init() {
         index = 0;
+        option(() -> "Tryb: " + (config.auto ? "AUTO (rudy)" : "reczny"), () -> config.auto = !config.auto);
+        option(() -> "Priorytet surowcow...", () -> client.setScreen(new PriorityScreen(config, this)));
+        option(() -> "Promien szukania: " + config.radius,
+                () -> config.radius = next(config.radius, 8, 12, 16, 24, 32));
+        option(() -> "Eksploracja: " + yes(config.explore), () -> config.explore = !config.explore);
+        option(() -> "Kierunek: " + headingName(), () -> {
+            Config.Heading[] v = Config.Heading.values();
+            config.direction = v[(config.direction.ordinal() + 1) % v.length];
+        });
         option(() -> "Chodzenie: " + walkName(), () -> {
             Config.Walk[] v = Config.Walk.values();
             config.walk = v[(config.walk.ordinal() + 1) % v.length];
@@ -44,7 +53,7 @@ public class ConfigScreen extends Screen {
 
     private void option(Supplier<String> label, Runnable change) {
         int x = width / 2 - 155 + (index % 2) * 160;
-        int y = 32 + (index / 2) * 24;
+        int y = 28 + (index / 2) * 22;
         index++;
         addDrawableChild(ButtonWidget.builder(Text.literal(label.get()), b -> {
             change.run();
@@ -60,6 +69,16 @@ public class ConfigScreen extends Screen {
     private static String yes(boolean b) { return b ? "TAK" : "NIE"; }
 
     private static String off(int v) { return v <= 0 ? "WYL" : String.valueOf(v); }
+
+    private String headingName() {
+        return switch (config.direction) {
+            case AUTO -> "gdzie patrzysz";
+            case NORTH -> "polnoc";
+            case SOUTH -> "poludnie";
+            case EAST -> "wschod";
+            case WEST -> "zachod";
+        };
+    }
 
     private String walkName() {
         return switch (config.walk) {

@@ -17,6 +17,7 @@ import java.util.Set;
 
 public class AutoKopanie implements ClientModInitializer {
     private Config config;
+    private Miner miner;
     private boolean active;
     private int ticks;
     /** Klawisze wcisniete przez moda - tylko te puszczamy. */
@@ -27,6 +28,7 @@ public class AutoKopanie implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         config = Config.load();
+        miner = new Miner(config, this);
 
         KeyBinding.Category category =
                 KeyBinding.Category.create(Identifier.of("autokopanie", "main"));
@@ -55,6 +57,7 @@ public class AutoKopanie implements ClientModInitializer {
             } else {
                 active = true;
                 ticks = 0;
+                miner.reset();
                 message(client, "Auto-kopanie: WL");
             }
         }
@@ -66,7 +69,17 @@ public class AutoKopanie implements ClientModInitializer {
             stop(client, reason);
             return;
         }
+        if (client.currentScreen != null) {
+            releaseAll();
+            return;
+        }
         ticks++;
+
+        if (config.auto) {
+            String problem = miner.tick(client);
+            if (problem != null) stop(client, problem);
+            return;
+        }
 
         boolean mine = !config.onlyBlocks || (client.crosshairTarget != null
                 && client.crosshairTarget.getType() == HitResult.Type.BLOCK);
@@ -95,7 +108,7 @@ public class AutoKopanie implements ClientModInitializer {
         return null;
     }
 
-    private void hold(KeyBinding key, boolean wanted) {
+    void hold(KeyBinding key, boolean wanted) {
         if (wanted) {
             key.setPressed(true);
             held.add(key);
@@ -104,7 +117,7 @@ public class AutoKopanie implements ClientModInitializer {
         }
     }
 
-    private void releaseAll() {
+    void releaseAll() {
         held.forEach(k -> k.setPressed(false));
         held.clear();
     }

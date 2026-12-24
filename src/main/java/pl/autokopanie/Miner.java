@@ -285,10 +285,15 @@ public class Miner {
 
     private void dig(MinecraftClient client, BlockPos target) {
         ClientPlayerEntity player = client.player;
-        lookAt(player, Vec3d.ofCenter(target));
+        var shape = client.world.getBlockState(target).getOutlineShape(client.world, target);
+        lookAt(player, shape.isEmpty() ? Vec3d.ofCenter(target)
+                : shape.getBoundingBox().getCenter().add(target.getX(), target.getY(), target.getZ()));
         if (client.crosshairTarget instanceof BlockHitResult hit
                 && hit.getType() == HitResult.Type.BLOCK
-                && diggable(client.world, hit.getBlockPos())) {
+                && diggable(client.world, hit.getBlockPos())
+                && (!config.snow || hit.getBlockPos().equals(target)
+                    || rankOf(client.world.getBlockState(hit.getBlockPos()), config.activeOres()) >= 0
+                    || !passable(client.world, hit.getBlockPos()))) {
             selectTool(player, client.world.getBlockState(hit.getBlockPos()));
             mod.hold(client.options.attackKey, true);
         }

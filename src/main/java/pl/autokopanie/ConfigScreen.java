@@ -19,7 +19,11 @@ public class ConfigScreen extends Screen {
     @Override
     protected void init() {
         index = 0;
-        option(() -> "Tryb: " + (config.auto ? "AUTO (rudy)" : "reczny"), () -> config.auto = !config.auto);
+        option(() -> "Tryb: " + (!config.auto ? "reczny" : config.snow ? "AUTO (snieg)" : "AUTO (rudy)"), () -> {
+            if (!config.auto) { config.auto = true; config.snow = false; }
+            else if (!config.snow) config.snow = true;
+            else { config.auto = false; config.snow = false; }
+        });
         option(() -> "Priorytet surowcow...", () -> client.setScreen(new PriorityScreen(config, this)));
         option(() -> "Promien szukania: " + config.radius,
                 () -> config.radius = next(config.radius, 8, 12, 16, 24, 32));

@@ -16,6 +16,7 @@ public class Config {
     public enum Heading { AUTO, NORTH, SOUTH, EAST, WEST }
 
     public boolean auto = true;
+    public boolean snow = false;
     public int radius = 16;
     public boolean explore = true;
     public Heading direction = Heading.AUTO;
@@ -31,6 +32,7 @@ public class Config {
     public List<String> trash = new ArrayList<>();
 
     public List<String> activeOres() {
+        if (snow) return List.of("snow_block", "snow");
         return priority.stream().filter(id -> !disabled.contains(id)).toList();
     }
 

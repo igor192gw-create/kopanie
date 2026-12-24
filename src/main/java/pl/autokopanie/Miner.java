@@ -126,7 +126,16 @@ public class Miner {
         }
 
         Vec3d center = Vec3d.ofCenter(next);
-        lookAt(player, new Vec3d(center.x, player.getEyePos().y - 0.2, center.z));
+        double lookY = config.snow ? next.getY() + 0.1 : player.getEyePos().y - 0.2;
+        lookAt(player, new Vec3d(center.x, lookY, center.z));
+        if (config.snow && client.crosshairTarget instanceof BlockHitResult hit
+                && hit.getType() == HitResult.Type.BLOCK
+                && rankOf(world.getBlockState(hit.getBlockPos()), config.activeOres()) >= 0
+                && !hit.getBlockPos().equals(player.getBlockPos().down())
+                && diggable(world, hit.getBlockPos())) {
+            selectTool(player, world.getBlockState(hit.getBlockPos()));
+            mod.hold(client.options.attackKey, true);
+        }
         float diff = Math.abs(MathHelper.wrapDegrees(yawTo(player, center) - player.getYaw()));
         if (diff < 20) mod.hold(client.options.forwardKey, true);
         if (next.getY() > feet.getY()) mod.hold(client.options.jumpKey, true);
@@ -155,8 +164,13 @@ public class Miner {
                 }
             }
         }
-        found.sort(Comparator.<BlockPos>comparingInt(rank::get)
-                .thenComparingDouble(p -> p.getSquaredDistance(start)));
+        if (config.snow) {
+            found.sort(Comparator.<BlockPos>comparingDouble(
+                    p -> Math.abs(Math.sqrt(p.getSquaredDistance(start)) - 5)));
+        } else {
+            found.sort(Comparator.<BlockPos>comparingInt(rank::get)
+                    .thenComparingDouble(p -> p.getSquaredDistance(start)));
+        }
 
         // Najwyzej kilka prob na raz, zeby nie przycinac gry.
         for (int i = 0; i < Math.min(3, found.size()); i++) {
